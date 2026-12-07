@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask
+from flask import Flask, render_template, request, redirect, url_for
 
 app = Flask(__name__)
 DATABASE = "tracker.db"
@@ -51,14 +51,31 @@ def init_db():
 @app.route("/")
 def home():
     conn = get_db()
-    units = conn.execute("SELECT * FROM units").fetchall()
+    units = conn.execute("SELECT * FROM units ORDER BY id DESC").fetchall()
     conn.close()
+    return render_template("index.html", units=units)
 
-    html = "<h1>HVAC Maintenance Tracker</h1><ul>"
-    for u in units:
-        html += f"<li>{u['brand']} {u['model']} - {u['btu']} BTU - {u['location']}</li>"
-    html += "</ul>"
-    return html
+
+@app.route("/units/add", methods=["GET", "POST"])
+def add_unit():
+    if request.method == "POST":
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO units (brand, model, btu, customer, location, install_date) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                request.form["brand"],
+                request.form["model"],
+                request.form.get("btu") or None,
+                request.form.get("customer"),
+                request.form.get("location"),
+                request.form.get("install_date"),
+            ),
+        )
+        conn.commit()
+        conn.close()
+        return redirect(url_for("home"))
+    return render_template("add_unit.html")
 
 
 if __name__ == "__main__":

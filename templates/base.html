@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HVAC Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; }
+        nav a { margin-right: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #f0f0f0; }
+        form label { display: block; margin-top: 10px; }
+        form input { width: 100%; padding: 6px; }
+        button { margin-top: 15px; padding: 8px 16px; }
+    </style>
+</head>
+<body>
+    <h1>HVAC Maintenance Tracker</h1>
+    <nav>
+        <a href="{{ url_for('home') }}">All units</a>
+        <a href="{{ url_for('add_unit') }}">Add unit</a>
+    </nav>
+    <hr>
+    {% block content %}{% endblock %}
+</body>
+</html>

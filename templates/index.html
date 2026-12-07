@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>All units</h2>
+<table>
+    <tr>
+        <th>Brand</th><th>Model</th><th>BTU</th>
+        <th>Customer</th><th>Location</th><th>Installed</th>
+    </tr>
+    {% for u in units %}
+    <tr>
+        <td>{{ u.brand }}</td>
+        <td>{{ u.model }}</td>
+        <td>{{ u.btu }}</td>
+        <td>{{ u.customer }}</td>
+        <td>{{ u.location }}</td>
+        <td>{{ u.install_date }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
