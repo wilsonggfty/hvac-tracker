@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ unit.brand }} {{ unit.model }}</h2>
+<p>
+    <strong>BTU:</strong> {{ unit.btu }} |
+    <strong>Customer:</strong> {{ unit.customer }} |
+    <strong>Location:</strong> {{ unit.location }} |
+    <strong>Installed:</strong> {{ unit.install_date }}
+</p>
+
+<h3>Log a service</h3>
+<form method="post">
+    <label>Service date <input name="service_date" type="date" required></label>
+    <label>Work done <input name="work_done" placeholder="e.g. Cleaned filters, checked pressures"></label>
+    <label>Next due (leave empty for 6 months) <input name="next_due" type="date"></label>
+    <button type="submit">Save service</button>
+</form>
+
+<h3>Service history</h3>
+{% if services %}
+<table>
+    <tr><th>Date</th><th>Work done</th><th>Next due</th></tr>
+    {% for s in services %}
+    <tr>
+        <td>{{ s.service_date }}</td>
+        <td>{{ s.work_done }}</td>
+        <td>{{ s.next_due }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No services logged yet.</p>
+{% endif %}
+{% endblock %}

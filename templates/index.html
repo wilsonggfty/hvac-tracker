@@ -9,7 +9,7 @@
     {% for u in units %}
     <tr>
         <td>{{ u.brand }}</td>
-        <td>{{ u.model }}</td>
+        <td><a href="{{ url_for('unit_detail', unit_id=u.id) }}">{{ u.model }}</a></td>
         <td>{{ u.btu }}</td>
         <td>{{ u.customer }}</td>
         <td>{{ u.location }}</td>

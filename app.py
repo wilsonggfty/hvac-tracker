@@ -1,5 +1,6 @@
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for
+from datetime import date, timedelta
+from flask import Flask, render_template, request, redirect, url_for, abort
 
 app = Flask(__name__)
 DATABASE = "tracker.db"
@@ -76,6 +77,35 @@ def add_unit():
         conn.close()
         return redirect(url_for("home"))
     return render_template("add_unit.html")
+@app.route("/units/<int:unit_id>", methods=["GET", "POST"])
+def unit_detail(unit_id):
+    conn = get_db()
+    unit = conn.execute("SELECT * FROM units WHERE id = ?", (unit_id,)).fetchone()
+    if unit is None:
+        conn.close()
+        abort(404)
+
+    if request.method == "POST":
+        service_date = request.form.get("service_date") or date.today().isoformat()
+        next_due = request.form.get("next_due")
+        if not next_due:
+            next_due = (date.fromisoformat(service_date) + timedelta(days=180)).isoformat()
+
+        conn.execute(
+            "INSERT INTO services (unit_id, service_date, work_done, next_due) "
+            "VALUES (?, ?, ?, ?)",
+            (unit_id, service_date, request.form.get("work_done"), next_due),
+        )
+        conn.commit()
+        conn.close()
+        return redirect(url_for("unit_detail", unit_id=unit_id))
+
+    services = conn.execute(
+        "SELECT * FROM services WHERE unit_id = ? ORDER BY service_date DESC",
+        (unit_id,),
+    ).fetchall()
+    conn.close()
+    return render_template("unit_detail.html", unit=unit, services=services)
 
 
 if __name__ == "__main__":
