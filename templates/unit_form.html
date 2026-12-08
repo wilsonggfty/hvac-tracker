@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Novo equipamento</h1>
+<p class="muted">Obra: <a href="{{ url_for('site_detail', site_id=site.id) }}">{{ site.name }}</a></p>
+
+<form method="post">
+    <fieldset>
+        <legend>Equipamento</legend>
+        <div class="grid">
+            <label>Marca * <input name="brand" required placeholder="ex.: Daitsu"></label>
+            <label>Modelo * <input name="model" required placeholder="ex.: Artic DS-12KZ"></label>
+            <label>Tipo
+                <select name="unit_type">
+                    {% for t in unit_types %}<option>{{ t }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>BTU <input name="btu" inputmode="numeric" placeholder="12000"></label>
+            <label>Gás <input name="refrigerant" placeholder="R32"></label>
+            <label>N.º de série <input name="serial_number"></label>
+            <label>Divisão <input name="room" placeholder="ex.: Sala, Quarto 1"></label>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Carga de gás (ver chapa / manual)</legend>
+        <div class="grid">
+            <label>Pré-carga até (m) <input name="precharge_m" inputmode="decimal" placeholder="5"></label>
+            <label>Gás extra por metro (g/m) <input name="extra_gas_g_per_m" inputmode="decimal" placeholder="ex.: 15"></label>
+        </div>
+        <p class="muted">Usado no arranque para calcular automaticamente o gás a acrescentar.</p>
+    </fieldset>
+
+    <button type="submit">Guardar equipamento</button>
+</form>
+{% endblock %}

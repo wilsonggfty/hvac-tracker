@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Maintenance due</h2>
+<h1>Manutenções</h1>
+<p class="muted">Equipamentos sem manutenções registadas contam 6 meses a partir do último arranque.</p>
 
 {% macro unit_table(items, css) %}
 <table>
-    <tr><th>Unit</th><th>Customer</th><th>Location</th><th>Next due</th><th>Days</th></tr>
+    <tr><th>Equipamento</th><th>Obra</th><th>Divisão</th><th>Próxima</th><th>Dias</th></tr>
     {% for i in items %}
     <tr class="{{ css }}">
         <td><a href="{{ url_for('unit_detail', unit_id=i.id) }}">{{ i.brand }} {{ i.model }}</a></td>
-        <td>{{ i.customer }}</td>
-        <td>{{ i.location }}</td>
+        <td>{{ i.site_name }}</td>
+        <td>{{ i.room or "—" }}</td>
         <td>{{ i.next_due }}</td>
         <td>{{ i.days_left }}</td>
     </tr>
@@ -17,21 +18,21 @@
 </table>
 {% endmacro %}
 
-<h3>🔴 Overdue ({{ overdue|length }})</h3>
-{% if overdue %}{{ unit_table(overdue, "overdue") }}{% else %}<p>Nothing overdue. 👍</p>{% endif %}
+<h2>🔴 Em atraso ({{ due.overdue|length }})</h2>
+{% if due.overdue %}{{ unit_table(due.overdue, "overdue") }}{% else %}<p>Nada em atraso. 👍</p>{% endif %}
 
-<h3>🟠 Due this week ({{ this_week|length }})</h3>
-{% if this_week %}{{ unit_table(this_week, "soon") }}{% else %}<p>Nothing due this week.</p>{% endif %}
+<h2>🟠 Esta semana ({{ due.this_week|length }})</h2>
+{% if due.this_week %}{{ unit_table(due.this_week, "soon") }}{% else %}<p>Nada para esta semana.</p>{% endif %}
 
-<h3>🟢 Later ({{ later|length }})</h3>
-{% if later %}{{ unit_table(later, "") }}{% else %}<p>Nothing scheduled.</p>{% endif %}
+<h2>🟢 Mais tarde ({{ due.later|length }})</h2>
+{% if due.later %}{{ unit_table(due.later, "") }}{% else %}<p>Nada agendado.</p>{% endif %}
 
-<h3>⚪ Never serviced ({{ never_serviced|length }})</h3>
-{% if never_serviced %}
+<h2>⚪ Sem arranque ({{ due.no_commissioning|length }})</h2>
+{% if due.no_commissioning %}
 <ul>
-    {% for u in never_serviced %}
-    <li><a href="{{ url_for('unit_detail', unit_id=u.id) }}">{{ u.brand }} {{ u.model }}</a> ({{ u.customer }})</li>
+    {% for u in due.no_commissioning %}
+    <li><a href="{{ url_for('unit_detail', unit_id=u.id) }}">{{ u.brand }} {{ u.model }}</a> · {{ u.site_name }}{% if u.room %} · {{ u.room }}{% endif %}</li>
     {% endfor %}
 </ul>
-{% else %}<p>Every unit has at least one service.</p>{% endif %}
+{% else %}<p>Todos os equipamentos têm arranque feito.</p>{% endif %}
 {% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ site.name }} · AVAC Tracker{% endblock %}
+{% block content %}
+<h1>{{ site.name }}</h1>
+<div class="card">
+    <strong>Cliente:</strong> {{ site.customer or "—" }} &nbsp;|&nbsp;
+    <strong>Morada:</strong> {{ site.address or "—" }} &nbsp;|&nbsp;
+    <strong>Telefone:</strong> {{ site.phone or "—" }}
+    {% if site.notes %}<p>{{ site.notes }}</p>{% endif %}
+</div>
+
+<h2>Equipamentos</h2>
+<a class="button" href="{{ url_for('unit_new', site_id=site.id) }}">+ Adicionar equipamento</a>
+
+{% if units %}
+<table>
+    <tr><th>Equipamento</th><th>Tipo</th><th>BTU</th><th>Divisão</th><th>Instalação</th><th>Arranque</th></tr>
+    {% for u in units %}
+    <tr>
+        <td><a href="{{ url_for('unit_detail', unit_id=u.id) }}">{{ u.brand }} {{ u.model }}</a></td>
+        <td>{{ u.unit_type or "—" }}</td>
+        <td>{{ u.btu|n }}</td>
+        <td>{{ u.room or "—" }}</td>
+        <td>{% if u.has_install %}<span class="badge ok">Feita</span>{% else %}<span class="badge no">Falta</span>{% endif %}</td>
+        <td>{% if u.has_commissioning %}<span class="badge ok">Feito</span>{% else %}<span class="badge no">Falta</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="muted">Ainda não há equipamentos nesta obra.</p>
+{% endif %}
+{% endblock %}

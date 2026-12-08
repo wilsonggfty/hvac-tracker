@@ -1,20 +1,36 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>All units</h2>
+<h1>Painel</h1>
+
+<div class="stats">
+    <a class="stat red" href="{{ url_for('due') }}">
+        <strong>{{ due.overdue|length }}</strong>Manutenções em atraso
+    </a>
+    <a class="stat orange" href="{{ url_for('due') }}">
+        <strong>{{ due.this_week|length }}</strong>Manutenções esta semana
+    </a>
+    <a class="stat grey" href="{{ url_for('due') }}">
+        <strong>{{ due.no_commissioning|length }}</strong>Equipamentos sem arranque
+    </a>
+</div>
+
+<h2>Obras</h2>
+<a class="button" href="{{ url_for('site_new') }}">+ Nova obra</a>
+
+{% if sites %}
 <table>
+    <tr><th>Obra</th><th>Cliente</th><th>Morada</th><th>Equipamentos</th><th>Criada</th></tr>
+    {% for s in sites %}
     <tr>
-        <th>Brand</th><th>Model</th><th>BTU</th>
-        <th>Customer</th><th>Location</th><th>Installed</th>
-    </tr>
-    {% for u in units %}
-    <tr>
-        <td>{{ u.brand }}</td>
-        <td><a href="{{ url_for('unit_detail', unit_id=u.id) }}">{{ u.model }}</a></td>
-        <td>{{ u.btu }}</td>
-        <td>{{ u.customer }}</td>
-        <td>{{ u.location }}</td>
-        <td>{{ u.install_date }}</td>
+        <td><a href="{{ url_for('site_detail', site_id=s.id) }}">{{ s.name }}</a></td>
+        <td>{{ s.customer or "—" }}</td>
+        <td>{{ s.address or "—" }}</td>
+        <td>{{ s.unit_count }}</td>
+        <td>{{ s.created_at }}</td>
     </tr>
     {% endfor %}
 </table>
+{% else %}
+<p class="muted">Ainda não há obras. Cria a primeira!</p>
+{% endif %}
 {% endblock %}

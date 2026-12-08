@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Arranque · {{ unit.brand }} {{ unit.model }}{% endblock %}
+{% block content %}
+<p class="muted">Obra: {{ unit.site_name }}</p>
+<h1>Arranque: {{ unit.brand }} {{ unit.model }}</h1>
+
+<form method="post">
+    <fieldset>
+        <legend>Geral</legend>
+        <div class="grid">
+            <label>Data <input type="date" name="date" value="{{ today }}" required></label>
+            <label>Técnico <input name="technician"></label>
+            <label>Modo do teste
+                <select name="mode"><option>Frio</option><option>Calor</option></select>
+            </label>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Teste de estanquidade (azoto)</legend>
+        <div class="grid">
+            <label>Pressão (bar) <input name="nitrogen_bar" inputmode="decimal"></label>
+            <label>Duração (min) <input name="nitrogen_minutes" inputmode="decimal"></label>
+            <label>Resultado
+                <select name="nitrogen_ok">
+                    <option value="">—</option>
+                    <option value="1">Sem fugas</option>
+                    <option value="0">Com fugas</option>
+                </select>
+            </label>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Vácuo</legend>
+        <div class="grid">
+            <label>Vácuo final (microns) <input name="vacuum_microns" inputmode="decimal"></label>
+            <label>Duração (min) <input name="vacuum_minutes" inputmode="decimal"></label>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Carga de gás</legend>
+        <div class="grid">
+            <label>Comprimento tubagem (m)
+                <input id="pipe_length_m" name="pipe_length_m" inputmode="decimal"
+                       value="{{ installation.pipe_length_m if installation and installation.pipe_length_m is not none else '' }}">
+            </label>
+            <label>Gás extra (g), vazio = calcular automaticamente
+                <input name="extra_gas_g" inputmode="decimal">
+            </label>
+        </div>
+        <p>
+            Pré-carga: {{ unit.precharge_m|n("m") }} · Extra: {{ unit.extra_gas_g_per_m|n("g/m") }}
+            → Gás extra calculado: <span id="extra_calc" class="calc">—</span>
+        </p>
+        <p class="muted">Confirma sempre os valores de pré-carga e g/m na chapa da unidade exterior.</p>
+    </fieldset>
+
+    <fieldset>
+        <legend>Medições em funcionamento</legend>
+        <div class="grid">
+            <label>Pressão baixa (bar) <input name="low_pressure_bar" inputmode="decimal"></label>
+            <label>Pressão alta (bar) <input name="high_pressure_bar" inputmode="decimal"></label>
+            <label>Temp. ar retorno (°C) <input name="air_in_c" inputmode="decimal"></label>
+            <label>Temp. ar insuflação (°C) <input name="air_out_c" inputmode="decimal"></label>
+            <label>Tensão (V) <input name="voltage_v" inputmode="decimal"></label>
+            <label>Corrente (A) <input name="current_a" inputmode="decimal"></label>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Observações</legend>
+        <label>Códigos de erro <input name="error_codes"></label>
+        <label>Notas <textarea name="notes" rows="3"></textarea></label>
+    </fieldset>
+
+    <button type="submit">Guardar e ver relatório</button>
+</form>
+
+<script>
+(function () {
+    const input = document.getElementById("pipe_length_m");
+    const output = document.getElementById("extra_calc");
+    const precharge = {{ unit.precharge_m|tojson }};
+    const gramsPerMetre = {{ unit.extra_gas_g_per_m|tojson }};
+
+    function update() {
+        const length = parseFloat((input.value || "").replace(",", "."));
+        if (isNaN(length) || precharge === null || gramsPerMetre === null) {
+            output.textContent = "—";
+            return;
+        }
+        output.textContent = (Math.max(0, length - precharge) * gramsPerMetre).toFixed(1) + " g";
+    }
+
+    input.addEventListener("input", update);
+    update();
+})();
+</script>
+{% endblock %}

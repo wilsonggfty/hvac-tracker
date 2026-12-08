@@ -1,28 +1,25 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt">
 <head>
-    <title>HVAC Tracker</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; }
-        nav a { margin-right: 15px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-        th { background: #f0f0f0; }
-        form label { display: block; margin-top: 10px; }
-        form input { width: 100%; padding: 6px; }
-        button { margin-top: 15px; padding: 8px 16px; }
-	.overdue { background: #ffe0e0; }
-	.soon { background: #fff3d6; }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AVAC Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>HVAC Maintenance Tracker</h1>
-    <nav>
-        <a href="{{ url_for('home') }}">All units</a>
-        <a href="{{ url_for('add_unit') }}">Add unit</a>
-	<a href="{{ url_for('due') }}">Due</a>
-    </nav>
-    <hr>
-    {% block content %}{% endblock %}
+    <header class="no-print">
+        <a class="brand" href="{{ url_for('index') }}">AVAC Tracker</a>
+        <nav>
+            <a href="{{ url_for('index') }}">Obras</a>
+            <a href="{{ url_for('site_new') }}">Nova obra</a>
+            <a href="{{ url_for('due') }}">Manutenções</a>
+        </nav>
+    </header>
+    <main>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}<p class="flash no-print">{{ message }}</p>{% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
 </body>
 </html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Nova obra</h1>
+<form method="post" class="card">
+    <div class="grid">
+        <label>Nome da obra *
+            <input name="name" required placeholder="ex.: Edifício Av. da Liberdade 120">
+        </label>
+        <label>Cliente <input name="customer"></label>
+        <label>Morada <input name="address"></label>
+        <label>Telefone <input name="phone" type="tel"></label>
+    </div>
+    <label>Notas <textarea name="notes" rows="3"></textarea></label>
+    <button type="submit">Criar obra</button>
+</form>
+{% endblock %}

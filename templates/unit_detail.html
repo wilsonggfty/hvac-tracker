@@ -1,34 +1,205 @@
 {% extends "base.html" %}
+{% block title %}{{ unit.brand }} {{ unit.model }} · AVAC Tracker{% endblock %}
+
+{% macro val(row, field) -%}
+{{ row[field] if row and row[field] is not none else "" }}
+{%- endmacro %}
+
 {% block content %}
-<h2>{{ unit.brand }} {{ unit.model }}</h2>
-<p>
-    <strong>BTU:</strong> {{ unit.btu }} |
-    <strong>Customer:</strong> {{ unit.customer }} |
-    <strong>Location:</strong> {{ unit.location }} |
-    <strong>Installed:</strong> {{ unit.install_date }}
+<p class="muted">
+    Obra: <a href="{{ url_for('site_detail', site_id=unit.site_id) }}">{{ unit.site_name }}</a>
+    {% if unit.customer %}· {{ unit.customer }}{% endif %}
 </p>
+<h1>{{ unit.brand }} {{ unit.model }}</h1>
+<div class="card">
+    <strong>Tipo:</strong> {{ unit.unit_type or "—" }} &nbsp;|&nbsp;
+    <strong>BTU:</strong> {{ unit.btu|n }} &nbsp;|&nbsp;
+    <strong>Gás:</strong> {{ unit.refrigerant or "—" }} &nbsp;|&nbsp;
+    <strong>Divisão:</strong> {{ unit.room or "—" }} &nbsp;|&nbsp;
+    <strong>N.º série:</strong> {{ unit.serial_number or "—" }}<br>
+    <strong>Pré-carga:</strong> {{ unit.precharge_m|n("m") }} &nbsp;|&nbsp;
+    <strong>Gás extra:</strong> {{ unit.extra_gas_g_per_m|n("g/m") }}
+</div>
 
-<h3>Log a service</h3>
-<form method="post">
-    <label>Service date <input name="service_date" type="date" required></label>
-    <label>Work done <input name="work_done" placeholder="e.g. Cleaned filters, checked pressures"></label>
-    <label>Next due (leave empty for 6 months) <input name="next_due" type="date"></label>
-    <button type="submit">Save service</button>
-</form>
-
-<h3>Service history</h3>
-{% if services %}
+<!-- ============================== INSTALAÇÃO -->
+<h2 id="instalacao">Instalação</h2>
+{% if installation %}
 <table>
-    <tr><th>Date</th><th>Work done</th><th>Next due</th></tr>
-    {% for s in services %}
+    <tr><th>Data</th><td>{{ installation.install_date or "—" }}</td>
+        <th>Comprimento tubagem</th><td>{{ installation.pipe_length_m|n("m") }}</td></tr>
+    <tr><th>Tubo líquido / gás</th><td>{{ installation.pipe_liquid or "—" }} / {{ installation.pipe_gas or "—" }}</td>
+        <th>Desnível</th><td>{{ installation.height_diff_m|n("m") }}</td></tr>
+    <tr><th>Cabo alimentação</th><td>{{ installation.power_cable or "—" }}</td>
+        <th>Cabo interligação</th><td>{{ installation.interconnect_cable or "—" }}</td></tr>
+    <tr><th>Disjuntor</th><td>{{ installation.breaker or "—" }}</td>
+        <th>Diferencial</th><td>{{ installation.rcd or "—" }}</td></tr>
+    <tr><th>Esgoto condensados</th><td colspan="3">{{ installation.drain or "—" }}</td></tr>
+    {% if installation.notes %}<tr><th>Notas</th><td colspan="3">{{ installation.notes }}</td></tr>{% endif %}
+</table>
+{% else %}
+<p class="muted">Instalação ainda não registada.</p>
+{% endif %}
+
+<details {% if not installation %}open{% endif %}>
+    <summary>{% if installation %}Editar instalação{% else %}Registar instalação{% endif %}</summary>
+    <form method="post" action="{{ url_for('installation_save', unit_id=unit.id) }}" class="card">
+        <div class="grid">
+            <label>Data <input type="date" name="install_date" value="{{ val(installation, 'install_date') or today }}"></label>
+            <label>Comprimento tubagem (m) <input name="pipe_length_m" inputmode="decimal" value="{{ val(installation, 'pipe_length_m') }}"></label>
+            <label>Tubo líquido <input name="pipe_liquid" placeholder='1/4"' value="{{ val(installation, 'pipe_liquid') }}"></label>
+            <label>Tubo gás <input name="pipe_gas" placeholder='3/8"' value="{{ val(installation, 'pipe_gas') }}"></label>
+            <label>Desnível (m) <input name="height_diff_m" inputmode="decimal" value="{{ val(installation, 'height_diff_m') }}"></label>
+            <label>Cabo alimentação <input name="power_cable" placeholder="3G2,5 mm²" value="{{ val(installation, 'power_cable') }}"></label>
+            <label>Cabo interligação <input name="interconnect_cable" placeholder="4G1,5 mm² H07RN-F" value="{{ val(installation, 'interconnect_cable') }}"></label>
+            <label>Disjuntor <input name="breaker" placeholder="16 A curva C" value="{{ val(installation, 'breaker') }}"></label>
+            <label>Diferencial <input name="rcd" placeholder="30 mA tipo A" value="{{ val(installation, 'rcd') }}"></label>
+            <label>Esgoto condensados <input name="drain" placeholder="ex.: gravidade / bomba" value="{{ val(installation, 'drain') }}"></label>
+        </div>
+        <label>Notas (passagem de cabo, furações, suportes...) <textarea name="notes" rows="3">{{ val(installation, 'notes') }}</textarea></label>
+        <button type="submit">Guardar instalação</button>
+    </form>
+</details>
+
+<!-- ============================== CONDUTAS -->
+<h2 id="condutas">Condutas</h2>
+{% if ducts %}
+<table>
+    <tr><th>Tipo</th><th>Secção / Ø</th><th>Metros</th><th>Isolamento</th><th>Notas</th><th class="no-print"></th></tr>
+    {% for d in ducts %}
     <tr>
-        <td>{{ s.service_date }}</td>
-        <td>{{ s.work_done }}</td>
-        <td>{{ s.next_due }}</td>
+        <td>{{ d.duct_type or "—" }}</td>
+        <td>{{ d.size or "—" }}</td>
+        <td>{{ d.length_m|n("m") }}</td>
+        <td>{{ d.insulation_mm|n("mm") }}</td>
+        <td>{{ d.notes or "" }}</td>
+        <td class="no-print">
+            <form method="post" action="{{ url_for('item_delete', table='ducts', item_id=d.id) }}" class="inline"
+                  onsubmit="return confirm('Apagar esta conduta?');">
+                <button class="small">Apagar</button>
+            </form>
+        </td>
     </tr>
     {% endfor %}
 </table>
 {% else %}
-<p>No services logged yet.</p>
+<p class="muted">Sem condutas registadas (normal em splits murais).</p>
 {% endif %}
+<details>
+    <summary>+ Adicionar conduta</summary>
+    <form method="post" action="{{ url_for('duct_add', unit_id=unit.id) }}" class="card">
+        <div class="grid">
+            <label>Tipo
+                <select name="duct_type">{% for t in duct_types %}<option>{{ t }}</option>{% endfor %}</select>
+            </label>
+            <label>Secção ou diâmetro <input name="size" placeholder="400x300 ou Ø200"></label>
+            <label>Metros <input name="length_m" inputmode="decimal"></label>
+            <label>Isolamento (mm) <input name="insulation_mm" inputmode="decimal"></label>
+        </div>
+        <label>Notas <input name="notes"></label>
+        <button type="submit">Adicionar</button>
+    </form>
+</details>
+
+<!-- ============================== CAUDAIS -->
+<h2 id="caudais">Grelhas, difusores e caudais</h2>
+{% if outlets %}
+<table>
+    <tr><th>Divisão / nome</th><th>Tipo</th><th>Insuflação / Retorno</th><th>Caudal</th><th class="no-print"></th></tr>
+    {% for o in outlets %}
+    <tr>
+        <td>{{ o.name }}</td>
+        <td>{{ o.outlet_type or "—" }}</td>
+        <td>{{ o.kind or "—" }}</td>
+        <td>{{ o.airflow_m3h|n("m³/h") }}</td>
+        <td class="no-print">
+            <form method="post" action="{{ url_for('item_delete', table='outlets', item_id=o.id) }}" class="inline"
+                  onsubmit="return confirm('Apagar esta grelha?');">
+                <button class="small">Apagar</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="muted">Sem grelhas ou difusores registados.</p>
+{% endif %}
+<details>
+    <summary>+ Adicionar grelha / difusor</summary>
+    <form method="post" action="{{ url_for('outlet_add', unit_id=unit.id) }}" class="card">
+        <div class="grid">
+            <label>Divisão / nome * <input name="name" required placeholder="ex.: Quarto 1"></label>
+            <label>Tipo
+                <select name="outlet_type">{% for t in outlet_types %}<option>{{ t }}</option>{% endfor %}</select>
+            </label>
+            <label>Função
+                <select name="kind"><option>Insuflação</option><option>Retorno</option></select>
+            </label>
+            <label>Caudal medido (m³/h) <input name="airflow_m3h" inputmode="decimal"></label>
+        </div>
+        <button type="submit">Adicionar</button>
+    </form>
+</details>
+
+<!-- ============================== ARRANQUE -->
+<h2 id="arranque">Arranque</h2>
+<a class="button" href="{{ url_for('commissioning_new', unit_id=unit.id) }}">+ Novo arranque</a>
+{% if commissionings %}
+<table>
+    <tr><th>Data</th><th>Técnico</th><th>Vácuo</th><th>Gás extra</th><th>Relatório</th></tr>
+    {% for c in commissionings %}
+    <tr>
+        <td>{{ c.date }}</td>
+        <td>{{ c.technician or "—" }}</td>
+        <td>{{ c.vacuum_microns|n("microns") }}</td>
+        <td>{{ c.extra_gas_g|n("g") }}</td>
+        <td><a href="{{ url_for('commissioning_report', comm_id=c.id) }}">Ver relatório</a></td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="muted">Arranque ainda não feito.</p>
+{% endif %}
+
+<!-- ============================== MANUTENÇÃO E REPARAÇÃO -->
+<h2 id="servicos">Manutenção e reparação</h2>
+{% if services %}
+<table>
+    <tr><th>Data</th><th>Tipo</th><th>Trabalho feito</th><th>Erro</th><th>Peças</th><th>Próxima</th><th class="no-print"></th></tr>
+    {% for s in services %}
+    <tr>
+        <td>{{ s.service_date }}</td>
+        <td>{{ s.service_type }}</td>
+        <td>{{ s.work_done or "—" }}</td>
+        <td>{{ s.error_code or "—" }}</td>
+        <td>{{ s.parts or "—" }}</td>
+        <td>{{ s.next_due or "—" }}</td>
+        <td class="no-print">
+            <form method="post" action="{{ url_for('item_delete', table='services', item_id=s.id) }}" class="inline"
+                  onsubmit="return confirm('Apagar este registo?');">
+                <button class="small">Apagar</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="muted">Sem manutenções ou reparações registadas.</p>
+{% endif %}
+<details>
+    <summary>+ Registar manutenção ou reparação</summary>
+    <form method="post" action="{{ url_for('service_add', unit_id=unit.id) }}" class="card">
+        <div class="grid">
+            <label>Tipo
+                <select name="service_type"><option>Manutenção</option><option>Reparação</option></select>
+            </label>
+            <label>Data <input type="date" name="service_date" value="{{ today }}" required></label>
+            <label>Código de erro <input name="error_code" placeholder="ex.: E1"></label>
+            <label>Próxima manutenção <input type="date" name="next_due"></label>
+        </div>
+        <label>Trabalho feito <textarea name="work_done" rows="2" placeholder="ex.: Limpeza de filtros e bateria, verificação de pressões"></textarea></label>
+        <label>Peças trocadas <input name="parts"></label>
+        <p class="muted">Numa manutenção, se deixares "Próxima manutenção" vazia, fica marcada para daqui a 6 meses.</p>
+        <button type="submit">Guardar</button>
+    </form>
+</details>
 {% endblock %}

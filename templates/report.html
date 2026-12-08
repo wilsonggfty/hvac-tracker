@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Relatório de arranque · {{ unit.site_name }}{% endblock %}
+{% block content %}
+<div class="report">
+    <p class="no-print">
+        <a href="{{ url_for('unit_detail', unit_id=unit.id) }}">← Voltar ao equipamento</a>
+        <button onclick="window.print()">Imprimir / guardar PDF</button>
+    </p>
+
+    <h1>Relatório de arranque</h1>
+    <p><strong>Data:</strong> {{ c.date }} &nbsp;|&nbsp; <strong>Técnico:</strong> {{ c.technician or "—" }}</p>
+
+    <h3>Obra e cliente</h3>
+    <table class="kv">
+        <tr><th>Obra</th><td>{{ unit.site_name }}</td></tr>
+        <tr><th>Cliente</th><td>{{ unit.customer or "—" }}</td></tr>
+        <tr><th>Morada</th><td>{{ unit.address or "—" }}</td></tr>
+        <tr><th>Telefone</th><td>{{ unit.phone or "—" }}</td></tr>
+    </table>
+
+    <h3>Equipamento</h3>
+    <table class="kv">
+        <tr><th>Marca / modelo</th><td>{{ unit.brand }} {{ unit.model }}</td></tr>
+        <tr><th>Tipo</th><td>{{ unit.unit_type or "—" }}</td></tr>
+        <tr><th>Capacidade</th><td>{{ unit.btu|n("BTU") }}</td></tr>
+        <tr><th>Gás refrigerante</th><td>{{ unit.refrigerant or "—" }}</td></tr>
+        <tr><th>N.º de série</th><td>{{ unit.serial_number or "—" }}</td></tr>
+        <tr><th>Divisão</th><td>{{ unit.room or "—" }}</td></tr>
+    </table>
+
+    {% if installation %}
+    <h3>Instalação</h3>
+    <table class="kv">
+        <tr><th>Data de instalação</th><td>{{ installation.install_date or "—" }}</td></tr>
+        <tr><th>Tubagem (líquido / gás)</th><td>{{ installation.pipe_liquid or "—" }} / {{ installation.pipe_gas or "—" }}</td></tr>
+        <tr><th>Desnível</th><td>{{ installation.height_diff_m|n("m") }}</td></tr>
+        <tr><th>Cabo de alimentação</th><td>{{ installation.power_cable or "—" }}</td></tr>
+        <tr><th>Cabo de interligação</th><td>{{ installation.interconnect_cable or "—" }}</td></tr>
+        <tr><th>Proteções</th><td>{{ installation.breaker or "—" }} · {{ installation.rcd or "—" }}</td></tr>
+        <tr><th>Esgoto de condensados</th><td>{{ installation.drain or "—" }}</td></tr>
+    </table>
+    {% endif %}
+
+    <h3>Testes</h3>
+    <table class="kv">
+        <tr><th>Estanquidade (azoto)</th>
+            <td>
+                {{ c.nitrogen_bar|n("bar") }} durante {{ c.nitrogen_minutes|n("min") }}
+                {% if c.nitrogen_ok == 1 %}<span class="badge ok">Sem fugas</span>
+                {% elif c.nitrogen_ok == 0 %}<span class="badge no">Com fugas</span>{% endif %}
+            </td></tr>
+        <tr><th>Vácuo</th>
+            <td>
+                {{ c.vacuum_microns|n("microns") }} durante {{ c.vacuum_minutes|n("min") }}
+                {% if vacuum_ok == true %}<span class="badge ok">OK (≤ {{ vacuum_target }})</span>
+                {% elif vacuum_ok == false %}<span class="badge no">Acima de {{ vacuum_target }}, verificar</span>{% endif %}
+            </td></tr>
+        <tr><th>Comprimento da tubagem</th><td>{{ c.pipe_length_m|n("m") }}</td></tr>
+        <tr><th>Gás acrescentado</th><td>{{ c.extra_gas_g|n("g") }}</td></tr>
+    </table>
+
+    <h3>Medições em funcionamento ({{ c.mode or "—" }})</h3>
+    <table class="kv">
+        <tr><th>Pressão baixa / alta</th><td>{{ c.low_pressure_bar|n("bar") }} / {{ c.high_pressure_bar|n("bar") }}</td></tr>
+        <tr><th>Ar retorno / insuflação</th><td>{{ c.air_in_c|n("°C") }} / {{ c.air_out_c|n("°C") }}</td></tr>
+        <tr><th>ΔT</th><td>{{ dt|n("°C") }}</td></tr>
+        <tr><th>Tensão / corrente</th><td>{{ c.voltage_v|n("V") }} / {{ c.current_a|n("A") }}</td></tr>
+        <tr><th>Códigos de erro</th><td>{{ c.error_codes or "Nenhum" }}</td></tr>
+    </table>
+
+    {% if ducts %}
+    <h3>Condutas</h3>
+    <table>
+        <tr><th>Tipo</th><th>Secção / Ø</th><th>Metros</th><th>Isolamento</th></tr>
+        {% for d in ducts %}
+        <tr><td>{{ d.duct_type or "—" }}</td><td>{{ d.size or "—" }}</td><td>{{ d.length_m|n("m") }}</td><td>{{ d.insulation_mm|n("mm") }}</td></tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    {% if outlets %}
+    <h3>Caudais medidos</h3>
+    <table>
+        <tr><th>Divisão / nome</th><th>Tipo</th><th>Função</th><th>Caudal</th></tr>
+        {% for o in outlets %}
+        <tr><td>{{ o.name }}</td><td>{{ o.outlet_type or "—" }}</td><td>{{ o.kind or "—" }}</td><td>{{ o.airflow_m3h|n("m³/h") }}</td></tr>
+        {% endfor %}
+        <tr><th colspan="3">Total insuflação / retorno</th><td>{{ supply_total|n("m³/h") }} / {{ return_total|n("m³/h") }}</td></tr>
+    </table>
+    {% endif %}
+
+    {% if c.notes %}
+    <h3>Observações</h3>
+    <p>{{ c.notes }}</p>
+    {% endif %}
+
+    <div class="signatures">
+        <div>Técnico</div>
+        <div>Cliente</div>
+    </div>
+</div>
+{% endblock %}
