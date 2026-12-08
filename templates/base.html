@@ -3,12 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}AVAC Tracker{% endblock %}</title>
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <header class="no-print">
-        <a class="brand" href="{{ url_for('index') }}">AVAC Tracker</a>
+        <a class="brand" href="{{ url_for('index') }}">
+            {% if has_logo %}<img src="{{ url_for('company_logo') }}" alt="">{% endif %}
+            <span>{{ app_name }}</span>
+        </a>
         <nav>
             <a href="{{ url_for('index') }}">Obras</a>
             <a href="{{ url_for('site_new') }}">Nova obra</a>

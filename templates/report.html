@@ -7,7 +7,13 @@
         <button onclick="window.print()">Imprimir / guardar PDF</button>
     </p>
 
-    <h1>Relatório de arranque</h1>
+    <div class="report-header">
+        {% if has_logo %}<img src="{{ url_for('company_logo') }}" alt="">{% endif %}
+        <div>
+            <h1>Relatório de arranque</h1>
+            <span class="muted">{{ app_name }}</span>
+        </div>
+    </div>
     <p><strong>Data:</strong> {{ c.date }} &nbsp;|&nbsp; <strong>Técnico:</strong> {{ c.technician or "—" }}</p>
 
     <h3>Obra e cliente</h3>

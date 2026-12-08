@@ -4,17 +4,23 @@ import os
 import sqlite3
 from datetime import date
 
-from flask import Flask, abort, flash, g, redirect, render_template, request, url_for
+from flask import (Flask, abort, flash, g, redirect, render_template, request,
+                   send_from_directory, url_for)
 
 from calc import add_days, delta_t, due_status, extra_gas
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-app = Flask(__name__)
+app = Flask(__name__, instance_relative_config=True)
 app.config.update(
     SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
     DATABASE=os.path.join(BASE_DIR, "obras.db"),
+    APP_NAME="AVAC Tracker",
+    COMPANY_LOGO=None,  # file name inside the instance/ folder, e.g. "logo.jpg"
 )
+# Local, private settings (company name, logo) live in instance/config.py,
+# which is not committed to Git. See config.example.py.
+app.config.from_pyfile("config.py", silent=True)
 
 MAINTENANCE_INTERVAL_DAYS = 180  # next maintenance 6 months after a service
 VACUUM_TARGET_MICRONS = 500      # common target; check the manufacturer's manual
@@ -55,6 +61,25 @@ def get_or_404(sql, args):
     if row is None:
         abort(404)
     return row
+
+
+# ---------------------------------------------------------------- branding
+
+@app.context_processor
+def inject_branding():
+    """Make the app name and logo available in every template."""
+    return {
+        "app_name": app.config["APP_NAME"],
+        "has_logo": bool(app.config.get("COMPANY_LOGO")),
+    }
+
+
+@app.route("/logo")
+def company_logo():
+    logo = app.config.get("COMPANY_LOGO")
+    if not logo:
+        abort(404)
+    return send_from_directory(app.instance_path, logo)
 
 
 # ---------------------------------------------------------------- form helpers

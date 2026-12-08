@@ -48,7 +48,7 @@ commissioning report for the customer.
 - SQLite with 7 related tables, foreign keys and cascading deletes
 - Jinja2 templates with inheritance and macros
 - Plain CSS (works on a phone on site) and a little JavaScript
-- pytest: 15 automated tests
+- pytest: 17 automated tests
 
 ## Technical points
 
@@ -76,6 +76,13 @@ Then open http://127.0.0.1:5000
 Run the tests with:
 
     pytest
+
+## Company branding
+
+The app name and company logo are set in `instance/config.py`, which is not
+committed to Git (see `config.example.py`). This keeps private branding out of
+the public repository: on GitHub the app is "AVAC Tracker", while a company can
+run it locally with its own name and logo on the commissioning reports.
 
 ## Planned
 

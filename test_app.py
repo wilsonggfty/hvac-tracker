@@ -148,3 +148,17 @@ def test_delete_only_allowed_tables(client):
     assert client.post("/ducts/1/delete").status_code == 302
     assert "999x111" not in client.get("/units/1").get_data(as_text=True)
     assert client.post("/units/1/delete").status_code == 404
+
+
+# ---------------------------------------------------------------- branding
+
+def test_default_name_and_no_logo(client, monkeypatch):
+    monkeypatch.setitem(app.config, "APP_NAME", "AVAC Tracker")
+    monkeypatch.setitem(app.config, "COMPANY_LOGO", None)
+    assert "AVAC Tracker" in client.get("/").get_data(as_text=True)
+    assert client.get("/logo").status_code == 404
+
+
+def test_custom_name(client, monkeypatch):
+    monkeypatch.setitem(app.config, "APP_NAME", "Empresa Teste AVAC")
+    assert "Empresa Teste AVAC" in client.get("/").get_data(as_text=True)

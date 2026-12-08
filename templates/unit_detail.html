@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ unit.brand }} {{ unit.model }} · AVAC Tracker{% endblock %}
+{% block title %}{{ unit.brand }} {{ unit.model }} · {{ app_name }}{% endblock %}
 
 {% macro val(row, field) -%}
 {{ row[field] if row and row[field] is not none else "" }}
