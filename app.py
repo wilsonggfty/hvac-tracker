@@ -107,6 +107,50 @@ def unit_detail(unit_id):
     conn.close()
     return render_template("unit_detail.html", unit=unit, services=services)
 
+@app.route("/due")
+def due():
+    conn = get_db()
+    rows = conn.execute("""
+        SELECT u.id, u.brand, u.model, u.customer, u.location, s.next_due
+        FROM units u
+        JOIN services s ON s.unit_id = u.id
+        WHERE s.id = (
+            SELECT id FROM services
+            WHERE unit_id = u.id
+            ORDER BY service_date DESC, id DESC
+            LIMIT 1
+        )
+        ORDER BY s.next_due
+    """).fetchall()
+
+    never_serviced = conn.execute("""
+        SELECT u.* FROM units u
+        LEFT JOIN services s ON s.unit_id = u.id
+        WHERE s.id IS NULL
+    """).fetchall()
+    conn.close()
+
+    today = date.today()
+    overdue, this_week, later = [], [], []
+    for r in rows:
+        if not r["next_due"]:
+            continue
+        days_left = (date.fromisoformat(r["next_due"]) - today).days
+        item = {**dict(r), "days_left": days_left}
+        if days_left < 0:
+            overdue.append(item)
+        elif days_left <= 7:
+            this_week.append(item)
+        else:
+            later.append(item)
+
+    return render_template(
+        "due.html",
+        overdue=overdue,
+        this_week=this_week,
+        later=later,
+        never_serviced=never_serviced,
+    )
 
 if __name__ == "__main__":
     init_db()
